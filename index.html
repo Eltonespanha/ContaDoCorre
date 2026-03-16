@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Conta do Corre</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;
+  --surface:#13131a;
+  --surface2:#1c1c26;
+  --accent:#c8f135;
+  --accent2:#8aff6e;
+  --text:#f0f0f0;
+  --muted:#555;
+  --muted2:#888;
+  --danger:#ff4d4d;
+  --border:#ffffff10;
+  --border2:#ffffff20;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Syne',sans-serif}
+body{overflow-x:hidden}
+.app{max-width:420px;margin:0 auto;padding:1.2rem 1rem 3rem}
+
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.8rem}
+.brand{font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--text);display:flex;align-items:center;gap:8px}
+.brand em{color:var(--accent);font-style:normal}
+.cfg-btn{background:var(--surface);border:0.5px solid var(--border2);border-radius:9px;padding:8px 14px;color:var(--muted2);font-size:12px;font-family:'Syne',sans-serif;cursor:pointer;display:flex;align-items:center;gap:7px;transition:all .2s;letter-spacing:.05em}
+.cfg-btn:hover{border-color:#ffffff35;color:var(--text)}
+
+.status-bar{display:flex;align-items:center;gap:8px;margin-bottom:1.4rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0;transition:all .3s}
+.dot.active{background:var(--accent);box-shadow:0 0 10px var(--accent)88}
+.dot.pulse{animation:pulse 1.4s ease-in-out infinite}
+.dot.red{background:var(--danger)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.status-txt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2)}
+
+.gps-warn{background:#ff4d4d15;border:0.5px solid #ff4d4d35;border-radius:12px;padding:.85rem 1rem;font-size:12px;color:#ff9a9a;margin-bottom:1rem;display:none;line-height:1.6}
+.gps-warn.show{display:block}
+.gps-warn strong{color:#ffbaba;display:block;margin-bottom:.3rem;font-size:13px}
+
+.cfg-panel{background:var(--surface);border:0.5px solid var(--border2);border-radius:18px;padding:1.4rem;margin-bottom:1.2rem;display:none}
+.cfg-panel.open{display:block}
+.cfg-panel h2{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted2);margin-bottom:1.2rem}
+.cfg-field{margin-bottom:1rem}
+.cfg-field label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);display:block;margin-bottom:.45rem}
+.cfg-row{display:flex;align-items:center;gap:.6rem}
+.cfg-row input{flex:1;height:44px;background:var(--surface2);border:0.5px solid var(--border2);border-radius:10px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:18px;padding:0 14px;font-weight:600;-webkit-appearance:none}
+.cfg-row input:focus{outline:none;border-color:#ffffff40}
+.cfg-unit{font-size:12px;color:var(--muted2);min-width:56px}
+.cfg-hint{font-size:11px;color:var(--muted);margin-top:.3rem}
+.btn-cfg-save{width:100%;height:42px;border-radius:10px;border:none;background:var(--accent);color:#0a0a0f;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;cursor:pointer;margin-top:.6rem;text-transform:uppercase;transition:opacity .2s}
+.btn-cfg-save:hover{opacity:.9}
+
+.main-card{background:var(--surface);border:0.5px solid var(--border2);border-radius:22px;padding:1.8rem 1.5rem 1.4rem;margin-bottom:1rem;position:relative;overflow:hidden}
+.main-card::before{content:'';position:absolute;top:0;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,var(--accent)60,transparent)}
+
+.km-section{margin-bottom:1.4rem}
+.km-label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem}
+.km-display{display:flex;align-items:baseline;gap:6px}
+.km-val{font-family:'JetBrains Mono',monospace;font-size:58px;font-weight:600;color:var(--text);line-height:1;letter-spacing:-.03em}
+.km-unit{font-size:15px;color:var(--muted2)}
+
+.sep{height:0.5px;background:var(--border);margin:0 0 1.2rem}
+
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1.2rem}
+.metric-label{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
+.metric-val{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;color:var(--text);line-height:1.1}
+.metric-val.green{color:var(--accent)}
+.metric-sub{font-size:11px;color:var(--muted);margin-top:.25rem}
+
+.timer-row{display:flex;justify-content:space-between;align-items:center;padding-top:.9rem;border-top:0.5px solid var(--border)}
+.timer-label{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.timer-val{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--muted2)}
+
+.btn-main{width:100%;height:70px;border-radius:16px;border:none;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;letter-spacing:.06em;cursor:pointer;transition:all .18s;margin-bottom:.8rem;text-transform:uppercase}
+.btn-main.start{background:var(--accent);color:#0a0a0f}
+.btn-main.start:active{transform:scale(.98);opacity:.9}
+.btn-main.stop{background:var(--danger);color:#fff}
+.btn-main.stop:active{transform:scale(.98);opacity:.9}
+
+.btn-save{width:100%;height:46px;border-radius:12px;border:0.5px solid var(--border2);background:transparent;color:var(--text);font-family:'Syne',sans-serif;font-size:13px;font-weight:600;letter-spacing:.05em;cursor:pointer;transition:all .2s;display:none;text-transform:uppercase}
+.btn-save:hover{background:var(--surface);border-color:#ffffff35}
+.btn-save.visible{display:block}
+
+.hist-section{margin-top:1.6rem}
+.hist-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.9rem}
+.hist-title{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted2)}
+.btn-clear{font-size:11px;color:var(--muted);background:none;border:none;cursor:pointer;font-family:'Syne',sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.btn-clear:hover{color:var(--danger)}
+
+.hist-item{background:var(--surface);border:0.5px solid var(--border);border-radius:13px;padding:.85rem 1rem;margin-bottom:.55rem;display:flex;justify-content:space-between;align-items:center}
+.hist-item:hover{border-color:var(--border2)}
+.hist-km{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;color:var(--text)}
+.hist-meta{font-size:11px;color:var(--muted);margin-top:3px}
+.hist-right{text-align:right}
+.hist-cost{font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--accent);font-weight:600}
+.hist-dur{font-size:11px;color:var(--muted);margin-top:3px}
+.empty-hist{font-size:12px;color:var(--muted);text-align:center;padding:1.2rem 0}
+
+.total-bar{background:var(--surface2);border-radius:12px;padding:.8rem 1rem;display:flex;justify-content:space-between;align-items:center;margin-top:.8rem}
+.total-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.total-val{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--text);font-weight:600}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="top">
+    <div class="brand">Conta <em>do Corre</em></div>
+    <button class="cfg-btn" onclick="toggleCfg()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Config
+    </button>
+  </div>
+
+  <div id="gps-warn" class="gps-warn">
+    <strong>GPS não autorizado ou indisponível</strong>
+    No Chrome: toque nos 3 pontos → Configurações → Configurações do site → Localização → Permita este site. Ou verifique se o GPS do celular está ligado nas configurações do Android.
+  </div>
+
+  <div id="cfg-panel" class="cfg-panel">
+    <h2>Configurações</h2>
+    <div class="cfg-field">
+      <label>Preço do combustível</label>
+      <div class="cfg-row">
+        <input type="number" id="cfg-preco" step="0.01" min="0.5" inputmode="decimal">
+        <span class="cfg-unit">R$/litro</span>
+      </div>
+      <div class="cfg-hint">Ex: álcool R$ 4,10 → digite 4.10</div>
+    </div>
+    <div class="cfg-field">
+      <label>Consumo médio</label>
+      <div class="cfg-row">
+        <input type="number" id="cfg-consumo" step="0.1" min="1" inputmode="decimal">
+        <span class="cfg-unit">km/litro</span>
+      </div>
+      <div class="cfg-hint">Ex: faz 7 km com 1 litro → digite 7</div>
+    </div>
+    <button class="btn-cfg-save" onclick="saveCfg()">Salvar configurações</button>
+  </div>
+
+  <div class="status-bar">
+    <div class="dot" id="dot"></div>
+    <span class="status-txt" id="status-txt">Pronto para iniciar</span>
+  </div>
+
+  <div class="main-card">
+    <div class="km-section">
+      <div class="km-label">Distância percorrida</div>
+      <div class="km-display">
+        <span class="km-val" id="disp-km">0.000</span>
+        <span class="km-unit">km</span>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <div class="metrics-grid">
+      <div>
+        <div class="metric-label">Gasto</div>
+        <div class="metric-val green" id="disp-custo">R$ 0,00</div>
+        <div class="metric-sub" id="disp-litros">0.000 L consumidos</div>
+      </div>
+      <div>
+        <div class="metric-label">Velocidade</div>
+        <div class="metric-val" id="disp-vel">0 <span style="font-size:14px;color:var(--muted2)">km/h</span></div>
+        <div class="metric-sub" id="disp-efic">— km por R$1</div>
+      </div>
+    </div>
+    <div class="timer-row">
+      <span class="timer-label">Tempo de corrida</span>
+      <span class="timer-val" id="disp-tempo">00:00:00</span>
+    </div>
+  </div>
+
+  <button id="btn-main" class="btn-main start" onclick="toggleRide()">Iniciar corrida</button>
+  <button id="btn-save" class="btn-save" onclick="saveRide()">✓ Salvar esta corrida</button>
+
+  <div class="hist-section">
+    <div class="hist-header">
+      <span class="hist-title">Histórico</span>
+      <button class="btn-clear" onclick="clearHist()">Limpar</button>
+    </div>
+    <div id="hist-list"></div>
+    <div id="total-bar" class="total-bar" style="display:none">
+      <span class="total-label">Total gasto salvo</span>
+      <span class="total-val" id="total-val">R$ 0,00</span>
+    </div>
+  </div>
+
+</div>
+<script>
+const CFG_KEY = 'cdc_cfg_v1';
+const HIST_KEY = 'cdc_hist_v1';
+
+let cfg = JSON.parse(localStorage.getItem(CFG_KEY) || 'null') || { preco: 4.10, consumo: 7 };
+let hist = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+
+let running = false;
+let startTime = null;
+let totalKm = 0;
+let lastPos = null;
+let watchId = null;
+let timerInt = null;
+let currentSpeed = 0;
+let pendingSave = null;
+let wakeLock = null;
+let gpsOk = false;
+
+function saveCfgStore(){ localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }
+function saveHistStore(){ localStorage.setItem(HIST_KEY, JSON.stringify(hist)); }
+
+function toggleCfg(){
+  const p = document.getElementById('cfg-panel');
+  if(p.classList.contains('open')){
+    p.classList.remove('open');
+  } else {
+    document.getElementById('cfg-preco').value = cfg.preco;
+    document.getElementById('cfg-consumo').value = cfg.consumo;
+    p.classList.add('open');
+  }
+}
+
+function saveCfg(){
+  const p = parseFloat(document.getElementById('cfg-preco').value);
+  const c = parseFloat(document.getElementById('cfg-consumo').value);
+  if(p > 0 && c > 0){ cfg.preco = p; cfg.consumo = c; saveCfgStore(); }
+  document.getElementById('cfg-panel').classList.remove('open');
+  setStatus('Config salva!', false, false);
+  setTimeout(()=> setStatus(running ? 'Rastreando GPS...' : 'Pronto para iniciar', running, false), 2000);
+  updateDisplay();
+}
+
+async function requestWakeLock(){
+  if('wakeLock' in navigator){
+    try{ wakeLock = await navigator.wakeLock.request('screen'); } catch(e){}
+  }
+}
+function releaseWakeLock(){
+  if(wakeLock){ try{ wakeLock.release(); }catch(e){} wakeLock = null; }
+}
+
+function setStatus(txt, active, isErr){
+  document.getElementById('status-txt').textContent = txt;
+  const dot = document.getElementById('dot');
+  dot.className = 'dot' + (isErr ? ' red' : active ? ' active pulse' : '');
+}
+
+function toggleRide(){
+  if(!running) startRide(); else stopRide();
+}
+
+function startRide(){
+  if(!navigator.geolocation){
+    showGpsWarn(); return;
+  }
+
+  running = true;
+  startTime = Date.now();
+  totalKm = 0;
+  lastPos = null;
+  currentSpeed = 0;
+  pendingSave = null;
+  gpsOk = false;
+
+  document.getElementById('btn-main').textContent = 'Parar corrida';
+  document.getElementById('btn-main').className = 'btn-main stop';
+  document.getElementById('btn-save').classList.remove('visible');
+  document.getElementById('gps-warn').classList.remove('show');
+  setStatus('Aguardando sinal GPS...', true, false);
+
+  requestWakeLock();
+
+  // Primeira leitura imediata p/ forçar permissão
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      gpsOk = true;
+      document.getElementById('gps-warn').classList.remove('show');
+      onPos(pos);
+      // Só inicia o watch depois que a permissão foi confirmada
+      watchId = navigator.geolocation.watchPosition(onPos, onGpsErr, {
+        enableHighAccuracy: true,
+        maximumAge: 1000,
+        timeout: 20000
+      });
+    },
+    (err) => {
+      onGpsErr(err);
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+  );
+
+  timerInt = setInterval(updateDisplay, 1000);
+  updateDisplay();
+}
+
+function stopRide(){
+  running = false;
+  if(watchId !== null){ navigator.geolocation.clearWatch(watchId); watchId = null; }
+  clearInterval(timerInt);
+  releaseWakeLock();
+
+  document.getElementById('btn-main').textContent = 'Nova corrida';
+  document.getElementById('btn-main').className = 'btn-main start';
+  currentSpeed = 0;
+  setStatus('Finalizado', false, false);
+
+  if(totalKm > 0.01){
+    pendingSave = { km: totalKm, durMs: Date.now() - startTime, preco: cfg.preco, consumo: cfg.consumo };
+    document.getElementById('btn-save').classList.add('visible');
+  }
+  updateDisplay();
+}
+
+function onPos(pos){
+  gpsOk = true;
+  document.getElementById('gps-warn').classList.remove('show');
+  setStatus('Rastreando GPS...', true, false);
+  currentSpeed = (pos.coords.speed != null && pos.coords.speed >= 0) ? pos.coords.speed * 3.6 : 0;
+  if(lastPos){
+    const d = haversine(
+      lastPos.coords.latitude, lastPos.coords.longitude,
+      pos.coords.latitude, pos.coords.longitude
+    );
+    if(d > 0.005) totalKm += d;
+  }
+  lastPos = pos;
+  updateDisplay();
+}
+
+function onGpsErr(err){
+  let msg = '';
+  switch(err.code){
+    case 1: msg = 'Permissão negada. '; break;
+    case 2: msg = 'GPS indisponível. '; break;
+    case 3: msg = 'Timeout do GPS. '; break;
+  }
+  showGpsWarn(msg + '(código ' + err.code + ')');
+  if(running) setStatus('Erro no GPS — ' + msg.trim(), false, true);
+}
+
+function showGpsWarn(extra){
+  const el = document.getElementById('gps-warn');
+  if(extra){
+    el.innerHTML = '<strong>Erro: ' + extra + '</strong>No Chrome: toque nos 3 pontos → Configurações do site → Localização → Permita. Verifique também se o GPS do Android está ligado.';
+  }
+  el.classList.add('show');
+}
+
+function updateDisplay(){
+  document.getElementById('disp-km').textContent = totalKm.toFixed(3);
+  const litros = totalKm / cfg.consumo;
+  const custo = litros * cfg.preco;
+  document.getElementById('disp-custo').textContent = 'R$ ' + custo.toFixed(2).replace('.',',');
+  document.getElementById('disp-litros').textContent = litros.toFixed(3) + ' L consumidos';
+  document.getElementById('disp-vel').innerHTML = Math.round(currentSpeed) + ' <span style="font-size:14px;color:var(--muted2)">km/h</span>';
+  const ef = custo > 0.001 ? (totalKm / custo).toFixed(2) : '—';
+  document.getElementById('disp-efic').textContent = ef !== '—' ? ef + ' km por R$1' : '— km por R$1';
+  if(startTime){
+    const el = Math.floor((Date.now() - startTime) / 1000);
+    const h = String(Math.floor(el/3600)).padStart(2,'0');
+    const m = String(Math.floor((el%3600)/60)).padStart(2,'0');
+    const s = String(el%60).padStart(2,'0');
+    document.getElementById('disp-tempo').textContent = h+':'+m+':'+s;
+  }
+}
+
+function saveRide(){
+  if(!pendingSave) return;
+  const { km, durMs, preco, consumo } = pendingSave;
+  const litros = km / consumo;
+  const custo = litros * preco;
+  const durSec = Math.floor(durMs/1000);
+  const hh = String(Math.floor(durSec/3600)).padStart(2,'0');
+  const mm = String(Math.floor((durSec%3600)/60)).padStart(2,'0');
+  const ss = String(durSec%60).padStart(2,'0');
+  hist.unshift({
+    km, custo, litros,
+    dur: hh+':'+mm+':'+ss,
+    data: new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})
+  });
+  saveHistStore();
+  document.getElementById('btn-save').classList.remove('visible');
+  pendingSave = null;
+  setStatus('Corrida salva!', false, false);
+  setTimeout(()=> setStatus('Pronto para iniciar', false, false), 2000);
+  renderHist();
+}
+
+function clearHist(){
+  if(!hist.length) return;
+  if(confirm('Limpar todo o histórico?')){ hist=[]; saveHistStore(); renderHist(); }
+}
+
+function renderHist(){
+  const el = document.getElementById('hist-list');
+  const tb = document.getElementById('total-bar');
+  if(!hist.length){
+    el.innerHTML = '<div class="empty-hist">Nenhuma corrida salva ainda.</div>';
+    tb.style.display = 'none'; return;
+  }
+  el.innerHTML = hist.slice(0,20).map(r => `
+    <div class="hist-item">
+      <div>
+        <div class="hist-km">${r.km.toFixed(2)} km</div>
+        <div class="hist-meta">${r.data} · ${r.litros ? r.litros.toFixed(3)+' L' : ''}</div>
+      </div>
+      <div class="hist-right">
+        <div class="hist-cost">R$ ${r.custo.toFixed(2).replace('.',',')}</div>
+        <div class="hist-dur">${r.dur}</div>
+      </div>
+    </div>
+  `).join('');
+  const totalGasto = hist.reduce((s,r)=>s+r.custo,0);
+  document.getElementById('total-val').textContent = 'R$ ' + totalGasto.toFixed(2).replace('.',',');
+  tb.style.display = 'flex';
+}
+
+function haversine(lat1,lon1,lat2,lon2){
+  const R=6371, dLat=(lat2-lat1)*Math.PI/180, dLon=(lon2-lon1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+renderHist();
+updateDisplay();
+</script>
+</body>
+</html>
